@@ -6,16 +6,20 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Install tools
-        run: brew install cmake xcodegen
+        run: brew install cmake ninja xcodegen
       - name: Extract and Build
         run: |
           mkdir -p input/extracted
-          unzip -o input/.apk 'lib/armeabi-v7a/libLEGO_M1.so' -d input/extracted
-          cmake -B build && cmake --build build
-          cd ios && xcodegen generate
-          xcodebuild -project NinjagoRecomp.xcodeproj -scheme NinjagoRecomp -configuration Release -sdk iphoneos CODE_SIGNING_ALLOWED=NO build
+          unzip -o input/*.apk 'lib/armeabi-v7a/libLEGO_M1.so' -d input/extracted
+          python3 -m venv tools/.venv
+          tools/.venv/bin/pip install -r tools/requirements.txt
+          cmake -S . -B build -G Ninja
+          cmake --build build
+          cd ios
+          xcodegen generate
+          xcodebuild -project Ninjago.xcodeproj -scheme NinjagoPhone -configuration Release -sdk iphoneos CODE_SIGN_ALLOWED=NO -derivedDataPath buildData build
           mkdir -p Payload
-          cp -r build/Release-iphoneos/.app Payload/
+          cp -r buildData/Build/Products/Release-iphoneos/*.app Payload/
           zip -r NinjagoTournament.ipa Payload
       - uses: actions/upload-artifact@v4
         with:
