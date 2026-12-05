@@ -6,7 +6,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Install tools
-        run: brew install cmake ninja xcodegen
+        run: brew install cmake ninja xcodegen unicorn
       - name: Extract and Build
         run: |
           mkdir -p input/extracted
@@ -17,7 +17,7 @@ jobs:
           cmake --build build
           cd ios
           xcodegen generate
-          xcodebuild -project Ninjago.xcodeproj -scheme NinjagoPhone -configuration Release -sdk iphoneos CODE_SIGN_ALLOWED=NO -derivedDataPath buildData build
+          xcodebuild -project Ninjago.xcodeproj -scheme NinjagoPhone -configuration Release -sdk iphoneos CODE_SIGNING_ALLOWED=NO -derivedDataPath buildData build
           mkdir -p Payload
           cp -r buildData/Build/Products/Release-iphoneos/*.app Payload/
           zip -r NinjagoTournament.ipa Payload
