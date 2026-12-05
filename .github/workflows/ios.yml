@@ -1,0 +1,23 @@
+name: Build iOS IPA
+on: [workflow_dispatch]
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install tools
+        run: brew install cmake xcodegen
+      - name: Extract and Build
+        run: |
+          mkdir -p input/extracted
+          unzip -o input/.apk 'lib/armeabi-v7a/libLEGO_M1.so' -d input/extracted
+          cmake -B build && cmake --build build
+          cd ios && xcodegen generate
+          xcodebuild -project NinjagoRecomp.xcodeproj -scheme NinjagoRecomp -configuration Release -sdk iphoneos CODE_SIGNING_ALLOWED=NO build
+          mkdir -p Payload
+          cp -r build/Release-iphoneos/.app Payload/
+          zip -r NinjagoTournament.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NinjagoTournament-IPA
+          path: ios/NinjagoTournament.ipa
